@@ -1,0 +1,118 @@
+---
+title: "API Reference: Types"
+description: "A reference for the core data types, classes, and options used in the Claude Agent SDK."
+---
+
+# API Reference: Types
+
+This page provides a reference for the most important data types and classes you will encounter when working with the Claude Agent SDK.
+
+<Note>
+Source: The types described here are defined in [`src/claude_agent_sdk/types.py`](https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/types.py).
+</Note>
+
+## ClaudeAgentOptions
+
+The `ClaudeAgentOptions` dataclass is used to configure the behavior of both `query()` and `ClaudeSDKClient`.
+
+<ParamField path="allowed_tools" type="list[str]">
+  A list of tool names that Claude is allowed to use.
+</ParamField>
+<ParamField path="system_prompt" type="str | SystemPromptPreset | None">
+  The system prompt to use for the conversation.
+</ParamField>
+<ParamField path="mcp_servers" type="dict | str | Path">
+  Configuration for Message-based Communication Protocol (MCP) servers, including custom tool servers.
+</ParamField>
+<ParamField path="permission_mode" type="PermissionMode | None">
+  Controls how tool execution permissions are handled. Can be `'default'`, `'acceptEdits'`, `'plan'`, or `'bypassPermissions'`.
+</ParamField>
+<ParamField path="model" type="str | None">
+  The specific Claude model to use (e.g., `'claude-sonnet-4-5'`).
+</ParamField>
+<ParamField path="cwd" type="str | Path | None">
+  The current working directory for the agent.
+</ParamField>
+<ParamField path="hooks" type="dict[HookEvent, list[HookMatcher]] | None">
+  A dictionary to register custom hooks for events like `PreToolUse`.
+</ParamField>
+
+## Message Types
+
+These are the primary message types used in conversations.
+
+<ParamField path="UserMessage" type="class">
+  Represents a message sent by the user.
+  <Expandable>
+    <ParamField path="content" type="str | list[ContentBlock]">
+      The content of the user's message.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="AssistantMessage" type="class">
+  Represents a message from Claude.
+  <Expandable>
+    <ParamField path="content" type="list[ContentBlock]">
+      A list of content blocks that make up the assistant's response.
+    </ParamField>
+    <ParamField path="model" type="str">
+      The model that generated the response.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="ResultMessage" type="class">
+  Indicates the end of a conversational turn, containing metadata about the interaction.
+  <Expandable>
+    <ParamField path="total_cost_usd" type="float | None">
+      The estimated cost of the turn in USD.
+    </ParamField>
+    <ParamField path="usage" type="dict | None">
+      A dictionary with token usage information.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Content Blocks
+
+An `AssistantMessage` can contain a list of different content blocks.
+
+<ParamField path="TextBlock" type="class">
+  A block of plain text.
+  <Expandable>
+    <ParamField path="text" type="str">
+      The text content.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="ToolUseBlock" type="class">
+  Indicates that Claude is requesting to use a tool.
+  <Expandable>
+    <ParamField path="id" type="str">
+      A unique ID for this tool use request.
+    </ParamField>
+    <ParamField path="name" type="str">
+      The name of the tool to be used.
+    </ParamField>
+    <ParamField path="input" type="dict">
+      The input parameters for the tool.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="ToolResultBlock" type="class">
+  Contains the result of a tool execution. This is sent back *to* Claude.
+  <Expandable>
+    <ParamField path="tool_use_id" type="str">
+      The ID of the corresponding `ToolUseBlock`.
+    </ParamField>
+    <ParamField path="content" type="str | list[dict]">
+      The output or result from the tool.
+    </ParamField>
+    <ParamField path="is_error" type="bool | None">
+      Indicates if the tool execution resulted in an error.
+    </ParamField>
+  </Expandable>
+</ParamField>

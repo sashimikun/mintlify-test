@@ -1,0 +1,84 @@
+---
+title: "Customizing Behavior with Hooks"
+description: "Learn how to use hooks to intercept and modify the agent's behavior at key points in its lifecycle."
+---
+
+# Customizing Behavior with Hooks
+
+Hooks provide a powerful mechanism to deterministically process and provide automated feedback to Claude at specific points during the agent's execution loop. Unlike tools, which are invoked by Claude, hooks are invoked by the Claude Code *application* itself at predefined events.
+
+This allows you to implement custom logic, enforce policies, or provide automated feedback without relying on Claude's discretion.
+
+For a detailed explanation of hooks, see the [Claude Code Hooks Reference](https://docs.anthropic.com/en/docs/claude-code/hooks).
+
+## How Hooks Work
+
+You can register Python functions to be executed at specific hook events, such as `PreToolUse`. When the event occurs, your function is called with relevant context, and its return value can influence the agent's behavior.
+
+For example, you can use a `PreToolUse` hook to inspect a command that Claude is about to execute and decide whether to allow or deny it.
+
+## Example: A `PreToolUse` Hook
+
+Here’s an example of a hook that checks if a `Bash` command contains a blocked pattern and denies the request if it does.
+
+```python
+from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher
+
+async def check_bash_command(input_data, tool_use_id, context):
+    tool_name = input_data["tool_name"]
+    tool_input = input_data["tool_input"]
+
+    if tool_name != "Bash":
+        return {} # Not applicable, do nothing
+
+    command = tool_input.get("command", "")
+    block_patterns = ["foo.sh"] # A list of patterns to block
+
+    for pattern in block_patterns:
+        if pattern in command:
+            # Deny the tool use if the pattern is found
+            return {
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": f"Command contains invalid pattern: {pattern}",
+                }
+            }
+
+    return {} # All checks passed, allow the command
+
+# Register the hook
+options = ClaudeAgentOptions(
+    allowed_tools=["Bash"],
+    hooks={
+        "PreToolUse": [
+            HookMatcher(matcher="Bash", hooks=[check_bash_command]),
+        ],
+    }
+)
+
+# Use the client with the hook
+async with ClaudeSDKClient(options=options) as client:
+    # This command will be blocked by the hook
+    await client.query("Run the bash command: ./foo.sh --help")
+    async for msg in client.receive_response():
+        print(msg)
+
+    # This command will be allowed
+    await client.query("Run the bash command: echo 'Hello'")
+    async for msg in client.receive_response():
+        print(msg)
+
+```
+
+<Note>
+Source: [README.md#L154-L200](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L154-L200)
+</Note>
+
+In this example:
+1.  We define `check_bash_command` to inspect the command Claude wants to run.
+2.  If the command matches a blocked pattern, the hook returns a dictionary with `permissionDecision: "deny"`.
+3.  We use a `HookMatcher` to ensure this hook only runs for the `Bash` tool.
+4.  The hook is registered under the `PreToolUse` event in `ClaudeAgentOptions`.
+
+This demonstrates how hooks can be used to add a layer of programmatic control and safety to your agent's operations. For more examples, see `examples/hooks.py` in the repository.

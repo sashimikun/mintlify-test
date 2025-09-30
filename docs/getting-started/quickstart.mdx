@@ -1,0 +1,73 @@
+---
+title: Quickstart
+description: A quick example to get you started with the Claude Agent SDK for Python.
+---
+
+# Quickstart
+
+This guide will walk you through creating a simple Python script to interact with Claude. This example demonstrates a basic query to the Claude agent.
+
+## Create a Python file
+
+Create a new file named `quickstart.py` and add the following code:
+
+```python quickstart.py
+import anyio
+from claude_agent_sdk import query
+
+async def main():
+    """
+    This function sends a prompt to Claude and prints the response.
+    """
+    print("Sending prompt to Claude...")
+    async for message in query(prompt="What is 2 + 2?"):
+        print(message)
+    print("...done.")
+
+if __name__ == "__main__":
+    anyio.run(main)
+```
+
+<Note>
+Source: The quickstart example is from the [README.md](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L14-L22).
+</Note>
+
+## Run the script
+
+Execute the script from your terminal:
+
+```bash
+python quickstart.py
+```
+
+## Expected Output
+
+You should see a stream of messages from the Claude agent, including the final answer to your question. The output will be a series of JSON objects representing the different messages in the conversation. Here is a simplified example of what you might see:
+
+```json
+{
+  "type": "message",
+  "message": {
+    "id": "...",
+    "type": "assistant",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "2 + 2 equals 4."
+      }
+    ],
+    "model": "...",
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": ...,
+      "output_tokens": ...
+    }
+  },
+  "conversation_id": "...",
+  "message_id": "..."
+}
+```
+
+You have successfully sent a prompt to Claude and received a response. Now you are ready to explore more advanced concepts.

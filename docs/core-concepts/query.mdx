@@ -1,0 +1,73 @@
+---
+title: "Basic Interactions with query()"
+description: "Learn how to use the query() function for simple, one-shot interactions with Claude."
+---
+
+# Basic Interactions with `query()`
+
+The `query()` function is the simplest way to interact with Claude. It's designed for "one-shot" or stateless conversations where you send a prompt and get a response without needing to maintain a persistent connection or conversation history.
+
+It is an `async` function that returns an `AsyncIterator` of response messages.
+
+## Basic Usage
+
+Here's a simple example of how to use `query()` to ask Claude a question:
+
+```python
+import anyio
+from claude_agent_sdk import query, AssistantMessage, TextBlock
+
+async def main():
+    async for message in query(prompt="Hello Claude"):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    print(block.text)
+
+anyio.run(main)
+```
+
+<Note>
+Source: [README.md#L25-L33](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L25-L33)
+</Note>
+
+## When to Use `query()`
+
+The `query()` function is best suited for specific scenarios:
+
+- **Simple, one-off questions**: When you just need a single answer.
+- **Batch processing**: Running a series of independent prompts.
+- **Automated scripts and CI/CD**: For tasks that don't require user interaction.
+- **Stateless applications**: When each query can be treated as a separate, independent event.
+
+## When to Use `ClaudeSDKClient`
+
+For more complex, interactive scenarios, you should use `ClaudeSDKClient` instead. Use `ClaudeSDKClient` when you need:
+
+- **Interactive conversations**: For back-and-forth dialogue with a user.
+- **Stateful sessions**: To maintain context over a longer conversation.
+- **Interrupt capabilities**: To stop or change course during a conversation.
+- **Custom Tools and Hooks**: For advanced customization of the agent's behavior.
+
+We'll cover `ClaudeSDKClient` in the next section.
+
+## Passing Options
+
+You can customize the behavior of `query()` by passing a `ClaudeAgentOptions` object. This allows you to set the system prompt, working directory, and more.
+
+```python
+from claude_agent_sdk import query, ClaudeAgentOptions
+
+# With options
+options = ClaudeAgentOptions(
+    system_prompt="You are a helpful assistant",
+    max_turns=1
+)
+
+async for message in query(prompt="Tell me a joke", options=options):
+    print(message)
+```
+
+<Note>
+Source: [README.md#L35-L44](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L35-L44) and [src/claude_agent_sdk/query.py](https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/query.py).
+</Note>

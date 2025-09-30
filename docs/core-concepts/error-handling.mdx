@@ -1,0 +1,56 @@
+---
+title: "Error Handling"
+description: "Learn how to handle errors and exceptions in the Claude Agent SDK."
+---
+
+# Error Handling
+
+The Claude Agent SDK uses a set of custom exceptions to indicate various error conditions. Proper error handling is crucial for building robust applications. All SDK-specific errors inherit from the base `ClaudeSDKError`.
+
+## Common Error Types
+
+Here are some of the most common errors you might encounter and how to handle them:
+
+-   `CLINotFoundError`: This error is raised if the `claude-code` command-line tool is not installed or not found in the system's PATH.
+-   `CLIConnectionError`: Raised when the SDK is unable to establish a connection with the Claude Code CLI.
+-   `ProcessError`: This indicates that the underlying CLI process has failed. It includes the exit code and any stderr output for debugging.
+-   `CLIJSONDecodeError`: Occurs if the SDK receives invalid JSON from the CLI. This can happen if the CLI process is interrupted or produces unexpected output.
+
+## Example: Handling Errors
+
+Here is an example of how you can use a `try...except` block to catch potential errors when using the `query()` function:
+
+```python
+from claude_agent_sdk import (
+    query,
+    ClaudeSDKError,
+    CLINotFoundError,
+    CLIConnectionError,
+    ProcessError,
+    CLIJSONDecodeError,
+)
+
+async def safe_query():
+    try:
+        async for message in query(prompt="Hello"):
+            print(message)
+    except CLINotFoundError:
+        print("Error: The 'claude-code' CLI is not installed. Please install it with 'npm install -g @anthropic-ai/claude-code'")
+    except CLIConnectionError:
+        print("Error: Could not connect to the Claude Code CLI.")
+    except ProcessError as e:
+        print(f"Error: The Claude Code process failed with exit code: {e.exit_code}")
+        if e.stderr:
+            print(f"Stderr: {e.stderr}")
+    except CLIJSONDecodeError as e:
+        print(f"Error: Failed to parse response from Claude Code: {e}")
+    except ClaudeSDKError as e:
+        print(f"An unexpected SDK error occurred: {e}")
+
+```
+
+<Note>
+Source: The error types are defined in [`src/claude_agent_sdk/_errors.py`](https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/_errors.py) and an example is provided in the [`README.md`](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L203-L224).
+</Note>
+
+By handling these specific exceptions, you can make your application more resilient and provide better feedback to your users when things go wrong.

@@ -1,0 +1,99 @@
+---
+title: "Using Tools"
+description: "Learn how to empower Claude with built-in and custom tools to perform actions and interact with its environment."
+---
+
+# Using Tools
+
+Tools are one of the most powerful features of the Claude Agent SDK. They allow you to give Claude the ability to perform actions, such as reading and writing files, executing shell commands, or interacting with any other system you define.
+
+## Using Built-in Tools
+
+The SDK comes with a set of pre-built tools that you can grant to Claude. To use them, you need to specify which tools are allowed in the `ClaudeAgentOptions`.
+
+Here's how you can allow Claude to use the `Read`, `Write`, and `Bash` tools:
+
+```python
+from claude_agent_sdk import query, ClaudeAgentOptions
+
+options = ClaudeAgentOptions(
+    allowed_tools=["Read", "Write", "Bash"],
+    permission_mode='acceptEdits'  # auto-accept file edits for convenience
+)
+
+async for message in query(
+    prompt="Create a file named hello.py that prints 'Hello, World!'",
+    options=options
+):
+    print(message)
+```
+
+<Note>
+Source: [README.md#L47-L57](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L47-L57)
+</Note>
+
+For a complete list of available built-in tools, refer to the official [Claude Code documentation](https://docs.anthropic.com/en/docs/claude-code/settings#tools-available-to-claude).
+
+## Custom Tools
+
+You can also create your own custom tools by defining Python functions and making them available to Claude. This is done by creating an in-process MCP (Message-based Communication Protocol) server that runs within your Python application.
+
+### Creating a Custom Tool
+
+You can define a custom tool using the `@tool` decorator. This decorator registers your function as a tool that Claude can call.
+
+Here's an example of a simple `greet_user` tool:
+
+```python
+from claude_agent_sdk import tool
+
+# Define a tool using the @tool decorator
+@tool("greet", "Greet a user", {"name": str})
+async def greet_user(args):
+    return {
+        "content": [
+            {"type": "text", "text": f"Hello, {args['name']}!"}
+        ]
+    }
+```
+
+### Registering and Using a Custom Tool
+
+Once you've defined your tool, you need to package it in an SDK MCP server and pass it to the `ClaudeSDKClient` via `ClaudeAgentOptions`.
+
+```python
+from claude_agent_sdk import create_sdk_mcp_server, ClaudeAgentOptions, ClaudeSDKClient
+
+# Assume greet_user is defined as above
+
+# Create an SDK MCP server
+server = create_sdk_mcp_server(
+    name="my-tools",
+    version="1.0.0",
+    tools=[greet_user]
+)
+
+# Use it with Claude
+options = ClaudeAgentOptions(
+    mcp_servers={"tools": server},
+    allowed_tools=["mcp__tools__greet"] # Note the special format for custom tool names
+)
+
+async with ClaudeSDKClient(options=options) as client:
+    await client.query("Greet Alice")
+
+    async for msg in client.receive_response():
+        print(msg)
+```
+
+<Note>
+Source: [README.md#L73-L101](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L73-L101)
+</Note>
+
+### Benefits of Custom Tools
+
+- **Simplicity**: No need to manage separate processes for your tools.
+- **Performance**: Avoids the overhead of inter-process communication (IPC).
+- **Easy Deployment**: Everything runs in a single Python process.
+- **Easier Debugging**: Debug your tools and your main application in the same environment.
+- **Type Safety**: Leverage Python's type hints for your tool functions.
