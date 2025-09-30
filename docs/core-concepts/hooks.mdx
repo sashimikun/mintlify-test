@@ -1,84 +1,93 @@
 ---
-title: "Customizing Behavior with Hooks"
-description: "Learn how to use hooks to intercept and modify the agent's behavior at key points in its lifecycle."
+title: "Hooks"
+description: "Learn how to use hooks to intercept and modify the Claude agent's behavior at specific points in its execution loop."
 ---
 
-# Customizing Behavior with Hooks
+# Hooks
 
-Hooks provide a powerful mechanism to deterministically process and provide automated feedback to Claude at specific points during the agent's execution loop. Unlike tools, which are invoked by Claude, hooks are invoked by the Claude Code *application* itself at predefined events.
+**Hooks** are Python functions that you can register to be called at specific events in the Claude agent's lifecycle. They provide a powerful mechanism to deterministically process information, enforce rules, or provide automated feedback to Claude.
 
-This allows you to implement custom logic, enforce policies, or provide automated feedback without relying on Claude's discretion.
-
-For a detailed explanation of hooks, see the [Claude Code Hooks Reference](https://docs.anthropic.com/en/docs/claude-code/hooks).
+Hooks are executed by the Claude Code application itself, *not* by the Claude model. This makes them suitable for implementing strict validation, logging, or other automated workflows that need to run outside of the model's reasoning process.
 
 ## How Hooks Work
 
-You can register Python functions to be executed at specific hook events, such as `PreToolUse`. When the event occurs, your function is called with relevant context, and its return value can influence the agent's behavior.
+You define hook functions and register them to run at specific events, such as before a tool is used (`PreToolUse`). When the event occurs, the Claude Code application invokes your registered hook function with relevant context.
 
-For example, you can use a `PreToolUse` hook to inspect a command that Claude is about to execute and decide whether to allow or deny it.
+The hook can then return data that influences the agent's behavior, such as denying a tool use request.
 
-## Example: A `PreToolUse` Hook
+## Creating a Hook
 
-Here’s an example of a hook that checks if a `Bash` command contains a blocked pattern and denies the request if it does.
+Creating and using a hook involves these steps:
+1.  Define a hook function.
+2.  Create a `HookMatcher` to associate the hook with a specific tool or event.
+3.  Configure `ClaudeSDKClient` to use the hook.
+
+### 1. Define the Hook Function
+
+A hook is an `async` function that receives `input_data`, `tool_use_id`, and `context` as arguments. It should return a dictionary, which can be empty if no action is taken.
 
 ```python
-from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, HookMatcher
-
 async def check_bash_command(input_data, tool_use_id, context):
-    tool_name = input_data["tool_name"]
-    tool_input = input_data["tool_input"]
+    tool_name = input_data.get("tool_name")
+    tool_input = input_data.get("tool_input", {})
 
     if tool_name != "Bash":
-        return {} # Not applicable, do nothing
+        return {} # Not the tool we're interested in
 
     command = tool_input.get("command", "")
-    block_patterns = ["foo.sh"] # A list of patterns to block
-
-    for pattern in block_patterns:
-        if pattern in command:
-            # Deny the tool use if the pattern is found
-            return {
-                "hookSpecificOutput": {
-                    "hookEventName": "PreToolUse",
-                    "permissionDecision": "deny",
-                    "permissionDecisionReason": f"Command contains invalid pattern: {pattern}",
-                }
+    if "rm -rf" in command:
+        # Deny the request if it contains a dangerous pattern
+        return {
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": "Command contains a dangerous pattern.",
             }
+        }
 
-    return {} # All checks passed, allow the command
+    return {} # Approve the command
+```
 
-# Register the hook
+### 2. Create a `HookMatcher`
+
+The `HookMatcher` links your hook function to a specific tool.
+
+```python
+from claude_agent_sdk import HookMatcher
+
+# This matcher will run our hook for any use of the "Bash" tool.
+bash_hook_matcher = HookMatcher(
+    matcher="Bash",
+    hooks=[check_bash_command]
+)
+```
+
+### 3. Use with `ClaudeSDKClient`
+
+Finally, register the hook for a specific event (e.g., `PreToolUse`) in `ClaudeAgentOptions`.
+
+```python
+from claude_agent_sdk import ClaudeSDKClient, ClaudeAgentOptions
+
 options = ClaudeAgentOptions(
     allowed_tools=["Bash"],
     hooks={
-        "PreToolUse": [
-            HookMatcher(matcher="Bash", hooks=[check_bash_command]),
-        ],
+        "PreToolUse": [bash_hook_matcher],
     }
 )
 
-# Use the client with the hook
 async with ClaudeSDKClient(options=options) as client:
-    # This command will be blocked by the hook
-    await client.query("Run the bash command: ./foo.sh --help")
+    # This command will be denied by the hook
+    await client.query("Run the bash command: rm -rf /")
     async for msg in client.receive_response():
         print(msg)
-
-    # This command will be allowed
-    await client.query("Run the bash command: echo 'Hello'")
-    async for msg in client.receive_response():
-        print(msg)
-
 ```
 
-<Note>
-Source: [README.md#L154-L200](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L154-L200)
-</Note>
+For a complete, runnable example, see [examples/hooks.py](https://github.com/anthropics/claude-agent-sdk-python/blob/main/examples/hooks.py).
 
-In this example:
-1.  We define `check_bash_command` to inspect the command Claude wants to run.
-2.  If the command matches a blocked pattern, the hook returns a dictionary with `permissionDecision: "deny"`.
-3.  We use a `HookMatcher` to ensure this hook only runs for the `Bash` tool.
-4.  The hook is registered under the `PreToolUse` event in `ClaudeAgentOptions`.
+## Available Hook Events
 
-This demonstrates how hooks can be used to add a layer of programmatic control and safety to your agent's operations. For more examples, see `examples/hooks.py` in the repository.
+The main hook event currently supported is:
+-   **`PreToolUse`**: Fires just before a tool is executed, allowing you to inspect the tool input and decide whether to allow or deny the action.
+
+Refer to the [official Claude Code Hooks Reference](https://docs.anthropic.com/en/docs/claude-code/hooks) for more details.

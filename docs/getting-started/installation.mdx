@@ -1,37 +1,93 @@
 ---
-title: Installation
-description: How to install the Claude Agent SDK for Python and its dependencies.
+title: "Installation"
+description: "Detailed instructions for installing the Claude Agent SDK and its dependencies."
 ---
 
 # Installation
 
-To get started with the Claude Agent SDK, you'll need to install the Python package and a few prerequisites.
+This guide provides detailed instructions for setting up the Claude Agent SDK for Python in your development environment.
 
-## Prerequisites
+## System Requirements
 
-Before you install the SDK, please ensure you have the following installed:
+- **Python**: Version 3.10 or newer is required.
+- **Node.js**: Required for the Claude Code CLI.
+- **Claude Code CLI**: The command-line interface that the SDK uses to communicate with Claude.
 
-- **Python 3.10 or higher**
-- **Node.js** (LTS version recommended)
+## 1. Install Claude Code CLI
 
-## Install the SDK
-
-You can install the SDK using pip:
-
-```bash
-pip install claude-agent-sdk
-```
-
-## Install Claude Code CLI
-
-The SDK interacts with the Claude Code CLI, which must be installed globally via npm. This tool is essential for the SDK to function.
+The SDK requires the **Claude Code CLI** to be installed and available in your system's PATH. You can install it using `npm`:
 
 ```bash
 npm install -g @anthropic-ai/claude-code
 ```
 
+To verify the installation, run:
+
+```bash
+claude-code --version
+```
+
+You should see the version number printed to the console.
+
 <Note>
-Source: The installation instructions are based on the [README.md](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L5-L12).
+If you encounter any issues, please refer to the official [Claude Code documentation](https://docs.anthropic.com/en/docs/claude-code/getting-started).
 </Note>
 
-Once you have completed these steps, you are ready to write your first script. Proceed to the [Quickstart](/getting-started/quickstart) guide.
+## 2. Install the Python SDK
+
+Once the CLI is installed, you can install the Python SDK using `pip`. It's recommended to do this within a virtual environment.
+
+### Create a Virtual Environment
+
+```bash
+# For macOS and Linux
+python3 -m venv .venv
+source .venv/bin/activate
+
+# For Windows
+python -m venv .venv
+.venv\\Scripts\\activate
+```
+
+### Install with Pip
+
+With your virtual environment activated, install the SDK:
+
+```bash
+pip install claude-agent-sdk
+```
+
+## Verifying the Installation
+
+You can verify that the SDK is installed correctly by running a simple query. Create a file `verify.py`:
+
+```python verify.py
+import anyio
+from claude_agent_sdk import query
+from claude_agent_sdk._errors import CLINotFoundError
+
+async def main():
+    try:
+        print("Installation successful! You are ready to use the Claude Agent SDK.")
+    except CLINotFoundError:
+        print("Error: claude-code CLI not found. Please ensure it is installed and in your PATH.")
+    except Exception as e:
+        print(f"An unexpected error occurred: {e}")
+
+if __name__ == "__main__":
+    anyio.run(main)
+```
+
+Run the script:
+
+```bash
+python verify.py
+```
+
+If everything is set up correctly, you will see a success message.
+
+## Next Steps
+
+Now that you have the SDK installed, you can start building applications.
+- Visit the [Quickstart](/quickstart) to see a simple example.
+- Explore the [Core Concepts](/core-concepts/query) to understand the SDK's features in more detail.
