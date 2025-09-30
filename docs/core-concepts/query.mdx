@@ -1,24 +1,27 @@
 ---
-title: "Basic Interactions with query()"
-description: "Learn how to use the query() function for simple, one-shot interactions with Claude."
+title: "query()"
+description: "Learn how to use the high-level query() function for simple, stateless interactions with Claude."
 ---
 
-# Basic Interactions with `query()`
+# `query()`
 
-The `query()` function is the simplest way to interact with Claude. It's designed for "one-shot" or stateless conversations where you send a prompt and get a response without needing to maintain a persistent connection or conversation history.
+The `query()` function is the simplest way to interact with Claude. It's a high-level, **asynchronous** function designed for stateless, "one-shot" requests. It takes a prompt and returns an async iterator that streams the response messages.
 
-It is an `async` function that returns an `AsyncIterator` of response messages.
+This function is ideal for simple use cases where you don't need to maintain a persistent conversation state.
+
+Source: [src/claude_agent_sdk/query.py](https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/query.py)
 
 ## Basic Usage
 
-Here's a simple example of how to use `query()` to ask Claude a question:
+To use `query()`, you simply import it and use it within an `async for` loop.
 
 ```python
 import anyio
 from claude_agent_sdk import query, AssistantMessage, TextBlock
 
 async def main():
-    async for message in query(prompt="Hello Claude"):
+    prompt = "What are the primary colors?"
+    async for message in query(prompt=prompt):
         if isinstance(message, AssistantMessage):
             for block in message.content:
                 if isinstance(block, TextBlock):
@@ -27,47 +30,58 @@ async def main():
 anyio.run(main)
 ```
 
-<Note>
-Source: [README.md#L25-L33](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L25-L33)
-</Note>
+## Configuring the Query
 
-## When to Use `query()`
-
-The `query()` function is best suited for specific scenarios:
-
-- **Simple, one-off questions**: When you just need a single answer.
-- **Batch processing**: Running a series of independent prompts.
-- **Automated scripts and CI/CD**: For tasks that don't require user interaction.
-- **Stateless applications**: When each query can be treated as a separate, independent event.
-
-## When to Use `ClaudeSDKClient`
-
-For more complex, interactive scenarios, you should use `ClaudeSDKClient` instead. Use `ClaudeSDKClient` when you need:
-
-- **Interactive conversations**: For back-and-forth dialogue with a user.
-- **Stateful sessions**: To maintain context over a longer conversation.
-- **Interrupt capabilities**: To stop or change course during a conversation.
-- **Custom Tools and Hooks**: For advanced customization of the agent's behavior.
-
-We'll cover `ClaudeSDKClient` in the next section.
-
-## Passing Options
-
-You can customize the behavior of `query()` by passing a `ClaudeAgentOptions` object. This allows you to set the system prompt, working directory, and more.
+You can customize the behavior of the `query()` function by passing a `ClaudeAgentOptions` object.
 
 ```python
 from claude_agent_sdk import query, ClaudeAgentOptions
 
-# With options
 options = ClaudeAgentOptions(
-    system_prompt="You are a helpful assistant",
+    system_prompt="You are a poet. All your responses must be in the form of a haiku.",
     max_turns=1
 )
 
-async for message in query(prompt="Tell me a joke", options=options):
+async for message in query(prompt="Tell me about summer.", options=options):
     print(message)
 ```
 
-<Note>
-Source: [README.md#L35-L44](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L35-L44) and [src/claude_agent_sdk/query.py](https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/query.py).
-</Note>
+### Common Options
+
+- **`system_prompt`** (str): A prompt to guide Claude's behavior.
+- **`max_turns`** (int): The maximum number of turns in the conversation.
+- **`allowed_tools`** (list[str]): A list of tools that Claude is allowed to use.
+- **`cwd`** (str | Path): The working directory for the agent.
+
+For a full list of options, see the [API Reference for `ClaudeAgentOptions`](/api-reference/types#claudeagentoptions).
+
+## Using Tools
+
+You can grant Claude permission to use built-in tools like `Read`, `Write`, and `Bash`.
+
+```python
+from claude_agent_sdk import query, ClaudeAgentOptions
+
+options = ClaudeAgentOptions(
+    allowed_tools=["Read", "Write"],
+    permission_mode='auto'  # Automatically approve tool usage
+)
+
+prompt = "Read the file 'hello.txt' and then write its content to 'hello_copy.txt'"
+
+async for message in query(prompt=prompt, options=options):
+    # Process messages, which will include tool use and results
+    print(message)
+```
+
+<Warning>
+Enabling tools, especially `Bash`, can have security implications. Always be cautious about the permissions you grant to the agent.
+</Warning>
+
+## When to Use `query()`
+
+- For simple, single-turn interactions.
+- When you don't need to manage conversational state.
+- For quickly integrating Claude into existing async applications.
+
+For more complex scenarios, such as multi-turn conversations, custom tools, or hooks, you should use the [`ClaudeSDKClient`](/core-concepts/claude-sdk-client).

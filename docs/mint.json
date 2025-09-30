@@ -1,0 +1,52 @@
+{
+  "name": "Claude Agent SDK for Python",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "favicon": "/favicon.png",
+  "colors": {
+    "primary": "#2563EB",
+    "light": "#4B5563",
+    "dark": "#000000",
+    "background": {
+      "dark": "#09090B"
+    },
+    "anchors": {
+      "from": "#2563EB",
+      "to": "#2563EB"
+    }
+  },
+  "navigation": [
+    {
+      "group": "Getting Started",
+      "pages": [
+        "getting-started/introduction",
+        "getting-started/quickstart",
+        "getting-started/installation"
+      ]
+    },
+    {
+      "group": "Core Concepts",
+      "pages": [
+        "core-concepts/query",
+        "core-concepts/claude-sdk-client",
+        "core-concepts/custom-tools",
+        "core-concepts/hooks",
+        "core-concepts/error-handling"
+      ]
+    },
+    {
+      "group": "API Reference",
+      "pages": [
+        "api-reference/types"
+      ]
+    },
+    {
+      "group": "Examples",
+      "pages": [
+        "examples/overview"
+      ]
+    }
+  ]
+}

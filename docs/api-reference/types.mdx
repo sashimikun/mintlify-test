@@ -1,118 +1,74 @@
 ---
-title: "API Reference: Types"
-description: "A reference for the core data types, classes, and options used in the Claude Agent SDK."
+title: "Types"
+description: "A reference for the core data types and classes used in the Claude Agent SDK."
 ---
 
-# API Reference: Types
+# Types Reference
 
-This page provides a reference for the most important data types and classes you will encounter when working with the Claude Agent SDK.
+This page provides a reference for the most important data types and classes you'll work with in the Claude Agent SDK.
 
-<Note>
-Source: The types described here are defined in [`src/claude_agent_sdk/types.py`](https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/types.py).
-</Note>
+Source: [src/claude_agent_sdk/types.py](https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/types.py)
 
-## ClaudeAgentOptions
+## `ClaudeAgentOptions`
 
-The `ClaudeAgentOptions` dataclass is used to configure the behavior of both `query()` and `ClaudeSDKClient`.
+This class is used to configure the behavior of the Claude agent. An instance of this class is passed to `query()` or `ClaudeSDKClient`.
 
-<ParamField path="allowed_tools" type="list[str]">
-  A list of tool names that Claude is allowed to use.
-</ParamField>
-<ParamField path="system_prompt" type="str | SystemPromptPreset | None">
-  The system prompt to use for the conversation.
-</ParamField>
-<ParamField path="mcp_servers" type="dict | str | Path">
-  Configuration for Message-based Communication Protocol (MCP) servers, including custom tool servers.
-</ParamField>
-<ParamField path="permission_mode" type="PermissionMode | None">
-  Controls how tool execution permissions are handled. Can be `'default'`, `'acceptEdits'`, `'plan'`, or `'bypassPermissions'`.
-</ParamField>
-<ParamField path="model" type="str | None">
-  The specific Claude model to use (e.g., `'claude-sonnet-4-5'`).
-</ParamField>
-<ParamField path="cwd" type="str | Path | None">
-  The current working directory for the agent.
-</ParamField>
-<ParamField path="hooks" type="dict[HookEvent, list[HookMatcher]] | None">
-  A dictionary to register custom hooks for events like `PreToolUse`.
-</ParamField>
+### `ClaudeAgentOptions` Parameters
+
+-   **`model`** (str, optional): The model to use for the agent.
+-   **`system_prompt`** (str, optional): The system prompt to guide the agent's behavior.
+-   **`max_turns`** (int, optional): The maximum number of turns for the conversation.
+-   **`allowed_tools`** (list[str], optional): A list of tool names that the agent is allowed to use.
+-   **`permission_mode`** (str, optional): The permission mode for tool use. Can be `'auto'`, `'manual'`, or `'acceptEdits'`.
+-   **`cwd`** (str | Path, optional): The current working directory for the agent.
+-   **`mcp_servers`** (dict, optional): A dictionary to configure MCP servers for custom tools.
+-   **`hooks`** (dict, optional): A dictionary to register hooks.
+-   **`verbose`** (bool, optional): Enables verbose logging if `True`. Defaults to `False`.
 
 ## Message Types
 
-These are the primary message types used in conversations.
+These Pydantic models represent the different types of messages in a conversation.
 
-<ParamField path="UserMessage" type="class">
-  Represents a message sent by the user.
-  <Expandable>
-    <ParamField path="content" type="str | list[ContentBlock]">
-      The content of the user's message.
-    </ParamField>
-  </Expandable>
-</ParamField>
+### `UserMessage`
 
-<ParamField path="AssistantMessage" type="class">
-  Represents a message from Claude.
-  <Expandable>
-    <ParamField path="content" type="list[ContentBlock]">
-      A list of content blocks that make up the assistant's response.
-    </ParamField>
-    <ParamField path="model" type="str">
-      The model that generated the response.
-    </ParamField>
-  </Expandable>
-</ParamField>
+A message sent by the user to Claude.
+- **`content`** (str): The text content of the message.
 
-<ParamField path="ResultMessage" type="class">
-  Indicates the end of a conversational turn, containing metadata about the interaction.
-  <Expandable>
-    <ParamField path="total_cost_usd" type="float | None">
-      The estimated cost of the turn in USD.
-    </ParamField>
-    <ParamField path="usage" type="dict | None">
-      A dictionary with token usage information.
-    </ParamField>
-  </Expandable>
-</ParamField>
+### `AssistantMessage`
 
-## Content Blocks
+A message sent by Claude in response.
+- **`id`** (str): The unique ID of the message.
+- **`content`** (list[ContentBlock]): A list of content blocks (e.g., `TextBlock`, `ToolUseBlock`).
+- **`stop_reason`** (str): The reason the model stopped generating content (e.g., `end_turn`, `tool_use`).
 
-An `AssistantMessage` can contain a list of different content blocks.
+### `ResultMessage`
 
-<ParamField path="TextBlock" type="class">
-  A block of plain text.
-  <Expandable>
-    <ParamField path="text" type="str">
-      The text content.
-    </ParamField>
-  </Expandable>
-</ParamField>
+A message containing the result of a tool execution.
+- **`tool_use_id`** (str): The ID of the tool use request this result corresponds to.
+- **`content`** (list[ContentBlock] | str): The result of the tool execution. Can be a string or a list of content blocks.
 
-<ParamField path="ToolUseBlock" type="class">
-  Indicates that Claude is requesting to use a tool.
-  <Expandable>
-    <ParamField path="id" type="str">
-      A unique ID for this tool use request.
-    </ParamField>
-    <ParamField path="name" type="str">
-      The name of the tool to be used.
-    </ParamField>
-    <ParamField path="input" type="dict">
-      The input parameters for the tool.
-    </ParamField>
-  </Expandable>
-</ParamField>
+## Content Block Types
 
-<ParamField path="ToolResultBlock" type="class">
-  Contains the result of a tool execution. This is sent back *to* Claude.
-  <Expandable>
-    <ParamField path="tool_use_id" type="str">
-      The ID of the corresponding `ToolUseBlock`.
-    </ParamField>
-    <ParamField path="content" type="str | list[dict]">
-      The output or result from the tool.
-    </ParamField>
-    <ParamField path="is_error" type="bool | None">
-      Indicates if the tool execution resulted in an error.
-    </ParamField>
-  </Expandable>
-</ParamField>
+Content blocks are the building blocks of `AssistantMessage` and `ResultMessage` content.
+
+### `TextBlock`
+
+Represents a block of text.
+- **`text`** (str): The text content.
+- **`type`** (str): Always `'text'`.
+
+### `ToolUseBlock`
+
+Represents a request from Claude to use a tool.
+- **`id`** (str): The unique ID for this tool use request.
+- **`name`** (str): The name of the tool to be used.
+- **`input`** (dict): The input arguments for the tool.
+- **`type`** (str): Always `'tool_use'`.
+
+### `ToolResultBlock`
+
+Represents the result of a tool execution, sent back to Claude.
+- **`tool_use_id`** (str): The ID of the corresponding `ToolUseBlock`.
+- **`content`** (list[ContentBlock] | str): The output of the tool.
+- **`status`** (str, optional): The status of the tool execution (e.g., `'success'`, `'error'`).
+- **`type`** (str): Always `'tool_result'`.

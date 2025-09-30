@@ -1,73 +1,74 @@
 ---
-title: Quickstart
-description: A quick example to get you started with the Claude Agent SDK for Python.
+title: "Quickstart"
+description: "Get up and running with the Claude Agent SDK for Python in less than 5 minutes."
 ---
 
 # Quickstart
 
-This guide will walk you through creating a simple Python script to interact with Claude. This example demonstrates a basic query to the Claude agent.
+This guide will walk you through the fastest way to get a response from Claude using the SDK.
 
-## Create a Python file
+## Prerequisites
 
-Create a new file named `quickstart.py` and add the following code:
+Before you begin, ensure you have the following installed:
+- Python 3.10+
+- Node.js
+- Claude Code CLI. If you don't have it, install it globally:
+  ```bash
+  npm install -g @anthropic-ai/claude-code
+  ```
 
-```python quickstart.py
+## 1. Install the SDK
+
+First, install the Claude Agent SDK using pip:
+
+```bash
+pip install claude-agent-sdk
+```
+
+## 2. Run a Query
+
+Create a Python file named `main.py` and add the following code:
+
+```python main.py
 import anyio
 from claude_agent_sdk import query
 
 async def main():
     """
-    This function sends a prompt to Claude and prints the response.
+    This function sends a simple prompt to Claude and prints the response.
     """
     print("Sending prompt to Claude...")
     async for message in query(prompt="What is 2 + 2?"):
         print(message)
-    print("...done.")
 
 if __name__ == "__main__":
     anyio.run(main)
 ```
 
-<Note>
-Source: The quickstart example is from the [README.md](https://github.com/anthropics/claude-agent-sdk-python/blob/main/README.md#L14-L22).
-</Note>
+This code uses the `query()` function to send a prompt to Claude and asynchronously streams the response.
 
-## Run the script
+Source: [examples/quick_start.py](https://github.com/anthropics/claude-agent-sdk-python/blob/main/examples/quick_start.py)
 
-Execute the script from your terminal:
+## 3. Execute the Code
+
+Run the script from your terminal:
 
 ```bash
-python quickstart.py
+python main.py
 ```
 
 ## Expected Output
 
-You should see a stream of messages from the Claude agent, including the final answer to your question. The output will be a series of JSON objects representing the different messages in the conversation. Here is a simplified example of what you might see:
+You should see a series of messages from the agent, including the final answer to your question. The output will look something like this:
 
 ```json
-{
-  "type": "message",
-  "message": {
-    "id": "...",
-    "type": "assistant",
-    "role": "assistant",
-    "content": [
-      {
-        "type": "text",
-        "text": "2 + 2 equals 4."
-      }
-    ],
-    "model": "...",
-    "stop_reason": "end_turn",
-    "stop_sequence": null,
-    "usage": {
-      "input_tokens": ...,
-      "output_tokens": ...
-    }
-  },
-  "conversation_id": "...",
-  "message_id": "..."
-}
+...
+AssistantMessage(id='...', content=[TextBlock(text='2 + 2 = 4', type='text')], model='...', stop_reason='...', stop_sequence=None, type='message', usage=...)
 ```
 
-You have successfully sent a prompt to Claude and received a response. Now you are ready to explore more advanced concepts.
+Congratulations! You've successfully interacted with Claude using the Python SDK. 🎉
+
+## Next Steps
+
+- Explore the [Installation](/installation) guide for more details on setting up your environment.
+- Dive into the [Core Concepts](/core-concepts/query) to learn more about the SDK's features.

@@ -1,59 +1,91 @@
 ---
-title: "Interactive Sessions with ClaudeSDKClient"
-description: "Learn how to use ClaudeSDKClient for bidirectional, stateful, and interactive conversations with Claude."
+title: "ClaudeSDKClient"
+description: "Learn how to use the ClaudeSDKClient for stateful, interactive conversations with Claude, including support for custom tools and hooks."
 ---
 
-# Interactive Sessions with `ClaudeSDKClient`
+# `ClaudeSDKClient`
 
-For building interactive applications like chatbots, REPLs, or any system that requires a persistent, stateful conversation, the `ClaudeSDKClient` is the right tool. Unlike the stateless `query()` function, `ClaudeSDKClient` manages a persistent connection to the Claude agent, allowing for bidirectional communication.
+The `ClaudeSDKClient` is a powerful, low-level client for managing persistent, interactive conversations with Claude. Unlike the stateless `query()` function, the client maintains the conversation state, allowing for complex, multi-turn interactions.
 
-## Key Features
+It is the recommended choice for applications that require:
+- Stateful, ongoing conversations.
+- Custom tools defined in your Python code.
+- Hooks to intercept and modify agent behavior.
 
-- **Bidirectional Communication**: Send and receive messages at any time.
-- **Stateful Conversations**: Maintains conversation context across multiple turns.
-- **Interactive Control**: Allows you to send follow-up messages based on Claude's responses and even interrupt the agent.
-- **Custom Tools & Hooks**: Supports advanced customization with custom Python functions for tools and event-based hooks.
+Source: [src/claude_agent_sdk/client.py](https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/client.py)
 
 ## Basic Usage
 
-The `ClaudeSDKClient` is best used as an asynchronous context manager (`async with`), which handles the connection and disconnection automatically.
+The `ClaudeSDKClient` is used as an asynchronous context manager.
 
 ```python
 import anyio
-from claude_agent_sdk import ClaudeSDKClient, AssistantMessage, TextBlock
+from claude_agent_sdk import ClaudeSDKClient, ClaudeAgentOptions
 
 async def main():
-    async with ClaudeSDKClient() as client:
-        # Send an initial prompt
-        await client.query("Tell me a short story.")
+    options = ClaudeAgentOptions(
+        system_prompt="You are a friendly assistant."
+    )
+
+    async with ClaudeSDKClient(options=options) as client:
+        # Send a message to Claude
+        await client.query("Hello, who are you?")
 
         # Receive and process the response
-        async for msg in client.receive_response():
-            if isinstance(msg, AssistantMessage):
-                for block in msg.content:
-                    if isinstance(block, TextBlock):
-                        print(block.text)
+        async for message in client.receive_response():
+            print(message)
 
 anyio.run(main)
 ```
 
-<Note>
-Source: The `ClaudeSDKClient` is defined in [`src/claude_agent_sdk/client.py`](https://github.com/anthropics/claude-agent-sdk-python/blob/main/src/claude_agent_sdk/client.py).
-</Note>
+## How It Works
 
-## When to Use `ClaudeSDKClient`
+The client manages a session with the Claude Code CLI. The typical workflow is:
+1.  **Initialize**: Create an instance of `ClaudeSDKClient` with `ClaudeAgentOptions`.
+2.  **Connect**: The `async with` statement starts the client and establishes a connection.
+3.  **Query**: Use `client.query()` to send user messages to Claude.
+4.  **Receive**: Use `client.receive_response()` to asynchronously iterate over the messages from Claude.
+5.  **Close**: The `async with` block automatically handles graceful shutdown and cleanup.
 
-You should choose `ClaudeSDKClient` over `query()` when your application requires:
+## Key Features
 
-- **Chatbots or conversational UIs**: Where users have a back-and-forth conversation.
-- **Interactive sessions**: For tasks like debugging, where you need to react to Claude's output.
-- **Long-running applications**: That maintain a persistent connection to the agent.
-- **Real-time user input**: Where you need to stream user input to the agent as it happens.
+### Stateful Conversations
 
-## `receive_response()` vs. `receive_messages()`
+The client automatically manages the conversation history, so you can have multi-turn dialogues without manually passing the context.
 
-The client offers two methods for receiving messages:
-- `receive_response()`: This is a convenience method that yields messages until the agent's turn is complete (indicated by a `ResultMessage`). It's ideal for simple request-response cycles within a session.
-- `receive_messages()`: This method yields all messages from the agent and does not automatically terminate. Use this when you need full control over the message stream and want to manage the conversation flow manually.
+```python
+async with ClaudeSDKClient() as client:
+    # First turn
+    await client.query("My name is Jules.")
+    async for _ in client.receive_response():
+        pass # Consume response
 
-For more detailed examples, including how to handle streaming and interactive sessions, see the example scripts in the repository, such as `examples/streaming_mode.py`.
+    # Second turn
+    await client.query("What is my name?")
+    async for message in client.receive_response():
+        print(message) # Claude will remember the name "Jules"
+```
+
+### Custom Tools
+
+Define your own Python functions as tools for Claude to use. This is one of the main advantages of using the client.
+
+See the [Custom Tools](/core-concepts/custom-tools) guide for a detailed explanation.
+
+### Hooks
+
+Register custom functions to run at specific points in the agent's lifecycle, allowing you to validate, modify, or log its behavior.
+
+See the [Hooks](/core-concepts/hooks) guide for more information.
+
+## `ClaudeSDKClient` vs. `query()`
+
+| Feature              | `query()`                                  | `ClaudeSDKClient`                            |
+| -------------------- | ------------------------------------------ | -------------------------------------------- |
+| **State Management** | Stateless                                  | Stateful                                     |
+| **Use Case**         | Simple, one-shot requests                  | Complex, multi-turn conversations            |
+| **Custom Tools**     | No (only built-in tools)                   | Yes (in-process Python functions)            |
+| **Hooks**            | No                                         | Yes                                          |
+| **Control Level**    | High-level abstraction                     | Low-level, fine-grained control              |
+
+Choose `query()` for simplicity and `ClaudeSDKClient` for power and flexibility.

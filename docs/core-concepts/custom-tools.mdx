@@ -1,0 +1,118 @@
+---
+title: "Custom Tools"
+description: "Extend Claude's capabilities by creating your own custom tools as Python functions."
+---
+
+# Custom Tools
+
+The Claude Agent SDK allows you to define your own **custom tools** as Python functions, which Claude can then invoke to perform actions. This is a powerful feature for building sophisticated agents that can interact with your own systems and APIs.
+
+Custom tools are created by defining an **in-process MCP server** that runs directly within your Python application. This eliminates the need for managing separate processes for your tools.
+
+## Creating a Custom Tool
+
+Creating a custom tool involves three main steps:
+1.  Define a tool function using the `@tool` decorator.
+2.  Create an SDK MCP server with your tool function.
+3.  Configure `ClaudeSDKClient` to use the server.
+
+### 1. Define the Tool Function
+
+Use the `@tool` decorator to define a tool. The decorator takes the tool's name, a description for Claude, and a schema for the arguments.
+
+```python
+from claude_agent_sdk import tool
+
+@tool(
+    name="greet",
+    description="A tool to greet a user by name.",
+    args_schema={"name": str}
+)
+async def greet_user(args):
+    """
+    This function will be called by Claude when the 'greet' tool is used.
+    """
+    user_name = args['name']
+    return {
+        "content": [
+            {"type": "text", "text": f"Hello, {user_name}!"}
+        ]
+    }
+```
+The function receives a dictionary of arguments and should return a dictionary with a `content` key.
+
+### 2. Create an MCP Server
+
+Next, package your tool(s) into an SDK MCP server using `create_sdk_mcp_server`.
+
+```python
+from claude_agent_sdk import create_sdk_mcp_server
+
+# Assume greet_user is defined as above
+my_tool_server = create_sdk_mcp_server(
+    name="my_tools",
+    version="1.0.0",
+    tools=[greet_user]
+)
+```
+
+### 3. Use with `ClaudeSDKClient`
+
+Finally, pass the server to `ClaudeSDKClient` through `ClaudeAgentOptions`. The tool name for `allowed_tools` follows the format `mcp__<server_name>__<tool_name>`.
+
+```python
+from claude_agent_sdk import ClaudeSDKClient, ClaudeAgentOptions
+
+options = ClaudeAgentOptions(
+    mcp_servers={"my_tools": my_tool_server},
+    allowed_tools=["mcp__my_tools__greet"]
+)
+
+async with ClaudeSDKClient(options=options) as client:
+    await client.query("Use the greet tool to greet Alice.")
+    async for message in client.receive_response():
+        print(message)
+```
+
+For a complete, runnable example, see [examples/mcp_calculator.py](https://github.com/anthropics/claude-agent-sdk-python/blob/main/examples/mcp_calculator.py).
+
+## Benefits of In-Process Tools
+
+-   **Simplicity**: No need to manage external processes or IPC.
+-   **Performance**: Avoids the overhead of inter-process communication.
+-   **Easy Debugging**: All code runs in a single process, making it easier to debug.
+-   **Type Safety**: Leverage Python's type hints for tool arguments.
+
+## Migrating from External Servers
+
+If you were previously using external MCP servers (e.g., via `stdio`), you can easily migrate to the in-process model.
+
+**Before (External):**
+```python
+options = ClaudeAgentOptions(
+    mcp_servers={
+        "calculator": {
+            "type": "stdio",
+            "command": ["python", "-m", "calculator_server"]
+        }
+    }
+)
+```
+
+**After (In-Process):**
+```python
+from my_calculator_tools import add, subtract
+from claude_agent_sdk import create_sdk_mcp_server, ClaudeAgentOptions
+
+# Define your tool functions in my_calculator_tools.py
+calculator_server = create_sdk_mcp_server(
+    name="calculator",
+    tools=[add, subtract]
+)
+
+options = ClaudeAgentOptions(
+    mcp_servers={"calculator": calculator_server}
+)
+```
+
+You can also mix and match in-process and external servers as needed.

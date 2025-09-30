@@ -1,0 +1,54 @@
+---
+title: "Examples"
+description: "Explore a collection of examples demonstrating how to use the Claude Agent SDK for Python."
+---
+
+# Examples Overview
+
+The `claude-agent-sdk-python` repository contains a number of examples in the [`examples/`](https://github.com/anthropics/claude-agent-sdk-python/tree/main/examples) directory. These examples provide practical, runnable code to demonstrate the key features of the SDK.
+
+## Key Examples
+
+Here are some of the most important examples to get you started:
+
+### `quick_start.py`
+
+[View on GitHub](https://github.com/anthropics/claude-agent-sdk-python/blob/main/examples/quick_start.py)
+
+This is the simplest example, showing how to use the high-level `query()` function to send a prompt to Claude and receive a response. It's a great starting point for new users.
+
+### `streaming_mode.py`
+
+[View on GitHub](https://github.com/anthropics/claude-agent-sdk-python/blob/main/examples/streaming_mode.py)
+
+This example demonstrates the use of the `ClaudeSDKClient` for more complex, stateful interactions. It shows how to handle streaming responses and manage a conversation over multiple turns.
+
+### `mcp_calculator.py`
+
+[View on GitHub](https://github.com/anthropics/claude-agent-sdk-python/blob/main/examples/mcp_calculator.py)
+
+This is a complete, end-to-end example of how to create and use custom tools. It implements a simple calculator with `add` and `subtract` tools and shows how to make them available to Claude. This is a must-read for anyone looking to extend Claude's capabilities.
+
+### `hooks.py`
+
+[View on GitHub](https://github.com/anthropics/claude-agent-sdk-python/blob/main/examples/hooks.py)
+
+This example demonstrates how to use hooks to intercept and control the agent's behavior. It shows how to create a `PreToolUse` hook to validate a `Bash` command before it is executed.
+
+## Running the Examples
+
+To run any of the examples, clone the repository, install the dependencies, and run the Python script directly.
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/anthropics/claude-agent-sdk-python.git
+cd claude-agent-sdk-python
+
+# 2. Install dependencies (it's recommended to use a virtual environment)
+pip install -e .
+
+# 3. Run an example
+python examples/quick_start.py
+```
+
+We encourage you to explore these examples and modify them to experiment with the SDK's features.

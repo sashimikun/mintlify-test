@@ -1,0 +1,31 @@
+---
+title: "Introduction"
+description: "Learn about the Claude Agent SDK for Python and how it can help you build powerful applications with Claude."
+---
+
+# Introduction
+
+The **Claude Agent SDK for Python** provides a comprehensive toolkit for developers to build, test, and run applications that leverage the power of Claude. It simplifies interaction with the Claude agent, enabling you to focus on creating robust and intelligent applications.
+
+## Key Features
+
+- **Simplified Interaction**: Use the high-level `query()` function for quick, stateless interactions.
+- **Advanced Control**: The `ClaudeSDKClient` offers fine-grained control for complex, stateful conversations.
+- **Custom Tools**: Extend Claude's capabilities by creating your own Python tools that Claude can invoke.
+- **Hooks**: Intercept and modify the agent's behavior at critical points in its execution loop.
+- **Robust Error Handling**: A comprehensive set of exceptions to handle various runtime scenarios.
+
+## How It Works
+
+The SDK communicates with a local Claude Code instance, which in turn interacts with the Claude model. This allows for a secure and efficient development workflow.
+
+```mermaid
+graph LR
+    A[Your Python App] -- SDK --> B[Claude Code CLI]
+    B -- API -- C[Anthropic API]
+    C -- Model -- D[Claude]
+```
+
+## Getting Started
+
+Ready to dive in? Head over to the [Quickstart](/quickstart) guide to get your first application running in minutes.
