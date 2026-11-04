@@ -1,0 +1,78 @@
+{
+  "name": "Claude Agent SDK",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "favicon": "/favicon.png",
+  "theme": "mint",
+  "colors": {
+    "primary": "#FAA2CA",
+    "light": "#FAD1ED",
+    "dark": "#F28CBB"
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Getting Started",
+        "href": "getting-started/installation",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "index"
+            ]
+          },
+          {
+            "group": "Getting Started",
+            "pages": [
+              "getting-started/installation",
+              "getting-started/quickstart"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Core Concepts",
+        "href": "core-concepts/query",
+        "groups": [
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "core-concepts/query",
+              "core-concepts/claude-sdk-client",
+              "core-concepts/tools",
+              "core-concepts/hooks",
+              "core-concepts/error-handling"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "href": "api-reference/types",
+        "groups": [
+          {
+            "group": "API Reference",
+            "pages": [
+              "api-reference/types"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Examples",
+        "href": "examples/basic-usage",
+        "groups": [
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/basic-usage",
+              "examples/advanced-usage"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
